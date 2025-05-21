@@ -1,0 +1,10 @@
+infra/live/dev/vpc/.terragrunt-cache/U9Ck6V6sbaDjA_MF6HplbfJEBtI/z9yjsLdd-imZBkYs0gVimWQvebw/.terragrunt-module-manifest filter=lfs diff=lfs merge=lfs -text
+infra/live/dev/vpc/.terragrunt-cache/U9Ck6V6sbaDjA_MF6HplbfJEBtI/z9yjsLdd-imZBkYs0gVimWQvebw/.terragrunt-source-manifest filter=lfs diff=lfs merge=lfs -text
+infra/stacks/dev/vpc/.terragrunt-cache/h6_-KFhnQ952aNGRLdFg0Pmkso0/NnnHuEsukEfsr1h4PDUYcR2UUYU/.terragrunt-module-manifest filter=lfs diff=lfs merge=lfs -text
+infra/stacks/dev/vpc/.terragrunt-cache/h6_-KFhnQ952aNGRLdFg0Pmkso0/NnnHuEsukEfsr1h4PDUYcR2UUYU/.terragrunt-source-manifest filter=lfs diff=lfs merge=lfs -text
+packages/app/public/android-chrome-192x192.png filter=lfs diff=lfs merge=lfs -text
+packages/app/public/apple-touch-icon.png filter=lfs diff=lfs merge=lfs -text
+packages/app/public/favicon-16x16.png filter=lfs diff=lfs merge=lfs -text
+packages/app/public/favicon-32x32.png filter=lfs diff=lfs merge=lfs -text
+packages/app/public/favicon.ico filter=lfs diff=lfs merge=lfs -text
+packages/app/public/knowmadmood-logo.png filter=lfs diff=lfs merge=lfs -text
