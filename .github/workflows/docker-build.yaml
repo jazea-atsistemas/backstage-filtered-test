@@ -15,7 +15,7 @@ jobs:
           ref: docker-build
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            Dockerfile
+            /Dockerfile
       - name: List files main
         run: |
           ls -la
