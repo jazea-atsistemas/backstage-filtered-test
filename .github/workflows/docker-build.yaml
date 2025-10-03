@@ -16,9 +16,6 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Dockerfile
-      - name: List files main
-        run: |
-          ls -la
       - name: Checkout Backstage repository
         uses: actions/checkout@v4
         with:
@@ -26,16 +23,18 @@ jobs:
           ref: v1.43.3
           path: backstage
           sparse-checkout: |
-            package.json
-            yarn.lock
-            .yarnrc.yml
-            catalog
-            packages
-            plugins
+            /package.json
+            /yarn.lock
+            /.yarnrc.yml
+            /catalog
+            /packages
+            /plugins
           sparse-checkout-cone-mode: false
       - name: List files Backstage
         run: |
+          mv Dockerfile backstage
           ls -la
           echo "-------------"
-          ls -la backstage
+          cd backstage
+          ls -la
         shell: bash
