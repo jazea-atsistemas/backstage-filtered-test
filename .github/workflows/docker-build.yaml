@@ -12,15 +12,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: docker-build
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             Dockerfile
       - name: List files main
         run: |
           ls -la
-          echo "-------------"
-          ls -la backstage
       - name: Checkout Backstage repository
         uses: actions/checkout@v4
         with:
