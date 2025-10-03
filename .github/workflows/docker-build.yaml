@@ -9,13 +9,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
         with:
           ref: main
           sparse-checkout: |
             Dockerfile
       - name: Checkout Backstage repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
         with:
           repository: backstage/backstage
           ref: v1.43.3
