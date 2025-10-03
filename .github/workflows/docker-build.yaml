@@ -13,17 +13,17 @@ jobs:
         with:
           ref: main
           sparse-checkout: |
-            - Dockerfile
+            Dockerfile
       - name: Checkout Backstage repository
         uses: actions/checkout@v5
         with:
           repository: backstage/backstage
           ref: v1.43.3
           sparse-checkout: |
-            - package.json
-            - yarn.lock
-            - .yarnrc.yml
-            - catalog
-            - packages
-            - plugins
+            package.json
+            yarn.lock
+            .yarnrc.yml
+            catalog
+            packages
+            plugins
         
