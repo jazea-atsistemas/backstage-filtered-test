@@ -1,0 +1,29 @@
+name: Build Backstage Docker image
+run-name: Building Backstage Docker image from ${{ github.ref_name }} on ${{ github.event_name }}  by @${{ github.actor }}
+
+on:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout: |
+            - Dockerfile
+      - name: Checkout Backstage repository
+        uses: actions/checkout@v5
+        with:
+          repository: backstage/backstage
+          ref: v1.43.3
+          sparse-checkout: |
+            - package.json
+            - yarn.lock
+            - .yarnrc.yml
+            - catalog
+            - packages
+            - plugins
+        
