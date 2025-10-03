@@ -26,4 +26,7 @@ jobs:
             catalog
             packages
             plugins
-        
+      - name: List files
+        run: |
+          ls -la
+        shell: bash
