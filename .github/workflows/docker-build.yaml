@@ -20,6 +20,8 @@ jobs:
         with:
           repository: backstage/backstage
           ref: v1.43.3
+          path: backstage
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
             package.json
             yarn.lock
@@ -30,4 +32,5 @@ jobs:
       - name: List files
         run: |
           ls -la
+          ls -la backstage
         shell: bash
