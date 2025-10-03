@@ -3,6 +3,7 @@ run-name: Building Backstage Docker image from ${{ github.ref_name }} on ${{ git
 
 on:
   push:
+  workflow_dispatch:
 
 jobs:
   build:
