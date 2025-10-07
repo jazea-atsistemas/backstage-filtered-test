@@ -27,7 +27,7 @@ services:
     environment:
       NODE_ENV: production
       # Base URLs
-      APP_CONFIG_app_baseUrl: ${APP_BASE_URL:-http://localhost:7007}
+      APP_CONFIG_app_baseUrl: ${APP_BASE_URL:-http://localhost:3000}
       APP_CONFIG_backend_baseUrl: ${BACKEND_BASE_URL:-http://localhost:7007}
       # Postgres (mapeado en tu app-config)
       POSTGRES_HOST: postgres
