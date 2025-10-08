@@ -1,24 +1,22 @@
-version: "3.9"
-
 services:
   postgres:
     image: postgres:16-alpine
     container_name: backstage-postgres
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-backstage}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-backstage}
-      POSTGRES_DB: ${POSTGRES_DB:-backstage}
+      POSTGRES_USER: backstage
+      POSTGRES_PASSWORD: backstage
+      POSTGRES_DB: backstage
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER:-backstage}"]
+      test: ["CMD", "pg_isready", "-U", "backstage"]
       interval: 5s
       timeout: 3s
       retries: 10
 
   backstage:
     build:
-      context: ./backstage
+      context: .
       dockerfile: Dockerfile
     container_name: backstage-app
     depends_on:
@@ -26,18 +24,15 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: production
-      # Base URLs
-      APP_CONFIG_app_baseUrl: ${APP_BASE_URL:-http://localhost:3000}
-      APP_CONFIG_backend_baseUrl: ${BACKEND_BASE_URL:-http://localhost:7007}
-      # Postgres (mapeado en tu app-config)
+      APP_CONFIG_app_baseUrl: http://localhost:3000
+      APP_CONFIG_backend_baseUrl: http://localhost:7007
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
-      POSTGRES_USER: ${POSTGRES_USER:-backstage}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-backstage}
-      POSTGRES_DB: ${POSTGRES_DB:-backstage}
+      POSTGRES_USER: backstage
+      POSTGRES_PASSWORD: backstage
+      POSTGRES_DB: backstage
     ports:
       - "7007:7007"
-    # restart: unless-stopped
 
 volumes:
   pgdata:
