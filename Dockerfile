@@ -47,6 +47,7 @@ COPY --chown=node:node . .
 
 RUN yarn tsc
 RUN yarn --cwd packages/backend build
+RUN yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-github-provider
 RUN yarn --cwd packages/backend add @backstage/plugin-auth-backend-module-google-provider
 
 RUN mkdir packages/backend/dist/skeleton packages/backend/dist/bundle \

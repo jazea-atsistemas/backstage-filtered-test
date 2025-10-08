@@ -36,7 +36,10 @@ import { CatalogGraphPage } from '@backstage/plugin-catalog-graph';
 import { RequirePermission } from '@backstage/plugin-permission-react';
 import { catalogEntityCreatePermission } from '@backstage/plugin-catalog-common/alpha';
 
-import { googleAuthApiRef } from '@backstage/core-plugin-api';
+import {
+  googleAuthApiRef,
+  githubAuthApiRef
+} from '@backstage/core-plugin-api';
 
 const app = createApp({
   apis,
@@ -58,17 +61,24 @@ const app = createApp({
     });
   },
   components: {
-    // SignInPage: props => <SignInPage {...props} auto providers={['guest']} />,
     SignInPage: props => (
       <SignInPage
         {...props}
-        auto
-        provider={{
-          id: 'google',
-          title: 'Veridas',
-          message: 'Sign in using Google',
-          apiRef: googleAuthApiRef,
-        }}
+        providers={[
+          'guest',
+          {
+            id: 'github-auth-provider',
+            title: 'GitHub',
+            message: 'Sign in using GitHub',
+            apiRef: githubAuthApiRef,
+          },
+          {
+            id: 'google-auth-provider',
+            title: 'Google',
+            message: 'Sign in using Google',
+            apiRef: googleAuthApiRef,
+          },
+        ]}
       />
     ),
   },
