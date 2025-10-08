@@ -32,17 +32,18 @@ auth:
   environment: production
   providers:
     guest: {}
-    google:
+    github:
       production:
-        clientId: ${GOOGLE_CLIENT_ID}
-        clientSecret: ${GOOGLE_CLIENT_SECRET}
+        clientId: ${GITHUB_CLIENT_ID}
+        clientSecret: ${GITHUB_CLIENT_SECRET}
         ## uncomment to set lifespan of user session
         sessionDuration: { hours: 24 } # supports `ms` library format (e.g. '24h', '2 days'), ISO duration, "human duration" as used in code
-        #signIn:
-        #  resolvers:
-            # See https://backstage.io/docs/auth/google/provider#resolvers for more resolvers
-        #    - resolver: emailMatchingUserEntityAnnotation
-
+integrations:
+  github:
+    - host: github.com
+      token: ${GITHUB_TOKEN}
+enabled:
+  github: true
 catalog:
   # Overrides the default list locations from app-config.yaml as these contain example data.
   # See https://backstage.io/docs/features/software-catalog/#adding-components-to-the-catalog for more details

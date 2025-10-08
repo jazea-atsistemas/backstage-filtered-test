@@ -31,6 +31,9 @@ services:
       POSTGRES_USER: backstage
       POSTGRES_PASSWORD: backstage
       POSTGRES_DB: backstage
+      GITHUB_CLIENT_ID: Ov23li6a7ZoGGmtmYq49
+      GITHUB_CLIENT_SECRET: SECRET-WAS-HERE
+      GITHUB_TOKEN: SECRET-WAS-HERE 
     ports:
       - "7007:7007"
 

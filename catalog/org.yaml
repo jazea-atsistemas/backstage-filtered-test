@@ -2,7 +2,7 @@
 apiVersion: backstage.io/v1alpha1
 kind: Group
 metadata:
-  name: google
+  name: knowmadmood
 spec:
   type: team
   children: []
@@ -10,6 +10,13 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: User
 metadata:
-  name: <gmail-username-without-domain>
+  name: ivan-knowmad-mood 
 spec:
-  memberOf: [google]
+  memberOf: [knowmadmood]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: aalbujar1
+spec:
+  memberOf: [knowmadmood]
