@@ -1,0 +1,14 @@
+project       = "backstage"
+environment   = "dev"
+region        = "eu-west-1"
+vpc_cidr      = "10.0.0.0/16"
+az_count      = 3
+k8s_version   = "1.30"
+node_instance_type = "t3.medium"
+node_min      = 2
+node_max      = 3
+node_desired  = 2
+capacity_type = "ON_DEMAND"
+backstage_host = "backstage.poc.example.com"
+admin_roles = []
+admin_users = []
