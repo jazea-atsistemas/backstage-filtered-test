@@ -4,14 +4,13 @@ Esta guía detalla todos los pasos necesarios para desplegar una infraestructura
 
 ---
 
-## 1️⃣ Crear backend remoto (S3 + DynamoDB)
+## 1️⃣ Crear backend remoto (S33 + native lock)
 
 ```bash
 cd bootstrap-backend
 terraform init
 terraform apply -auto-approve \
   -var='bucket_name=backstage-tfstates' \
-  -var='dynamodb_table=backstage-tflock' \
   -var='region=eu-west-1'
 cd ..
 ```
@@ -96,7 +95,7 @@ https://backstage.poc.example.com
 make destroy ENV=envs/dev.tfvars
 ```
 
-> ⚠️ El bucket S3 y la tabla DynamoDB no se eliminan automáticamente.
+> ⚠️ El bucket S3 no se elimina automáticamente.
 
 ---
 

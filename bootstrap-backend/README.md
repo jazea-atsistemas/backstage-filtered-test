@@ -1,12 +1,11 @@
-# Bootstrap backend remoto (S3 + DynamoDB)
+# Bootstrap backend remoto (S3 + native lock)
 
-Crea los recursos necesarios para almacenar el **Terraform state** en S3 y gestionar los **locks** con DynamoDB.
+Crea los recursos necesarios para almacenar el **Terraform state** en S3 y gestionar los **locks** con s3 native lock de terraform.
 
 ```bash
 terraform init
 terraform apply -auto-approve \
   -var='bucket_name=tekkion-tfstates' \
-  -var='dynamodb_table=tekkion-tflock' \
   -var='region=eu-west-1'
 ```
 

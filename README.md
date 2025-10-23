@@ -8,7 +8,7 @@ Incluye:
 - IRSA + AWS Load Balancer Controller (ALB Ingress)
 - PostgreSQL (Bitnami) + almacenamiento persistente (20Gi)
 - Backstage (Helm chart oficial)
-- Backend remoto (S3 + DynamoDB) para Terraform state
+- Backend remoto (S3 + native lock) para Terraform state
 
 ---
 
@@ -16,7 +16,7 @@ Incluye:
 - Terraform >= 1.6
 - Helm >= 3.10
 - AWS CLI + kubectl configurados
-- Permisos AWS: EKS, EC2, IAM, VPC, S3, DynamoDB, CloudFormation
+- Permisos AWS: EKS, EC2, IAM, VPC, S3, CloudFormation
 
 ---
 
@@ -27,7 +27,6 @@ cd bootstrap-backend
 terraform init
 terraform apply -auto-approve \
   -var='bucket_name=backstage-tfstates' \
-  -var='dynamodb_table=backstage-tflock' \
   -var='region=eu-west-1'
 cd ..
 
