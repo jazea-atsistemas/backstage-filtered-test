@@ -1,0 +1,157 @@
+name: Terraform EKS
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "plan | apply | destroy"
+        required: true
+        type: choice
+        options: [plan, apply, destroy]
+        default: plan
+      environment:
+        description: "Nombre del entorno (p.ej. pre, pro-a, pro-b)"
+        required: true
+        type: string
+        default: pre
+      tf_dir:
+        description: "Directorio donde está el código de Terraform"
+        required: true
+        type: string
+        default: infra/eks
+      aws_region:
+        description: "Región AWS"
+        required: true
+        type: string
+        default: eu-west-1
+      var_file:
+        description: "Ruta a tfvars del entorno (opcional, p.ej. env/pre.tfvars)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+# Sin DynamoDB no hay locking en Terraform, así que evitamos carreras a nivel de workflow
+concurrency:
+  group: tf-${{ inputs.tf_dir }}-${{ inputs.environment }}
+  cancel-in-progress: false
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+  terraform:
+    name: Terraform ${{ inputs.action }} (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    # Opcional: gate para apply/destroy
+    environment: ${{ (inputs.action == 'apply' || inputs.action == 'destroy') && 'production' || 'staging' }}
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ inputs.tf_dir }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.5
+          terraform_wrapper: false
+
+      - name: Cache Terraform plugins
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.terraform.d/plugin-cache
+            ${{ inputs.tf_dir }}/.terraform
+          key: ${{ runner.os }}-tf-${{ hashFiles(format('{0}/**/*.tf', inputs.tf_dir)) }}-${{ inputs.environment }}
+          restore-keys: |
+            ${{ runner.os }}-tf-
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ inputs.aws_region }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-session-name: gha-terraform-${{ inputs.environment }}
+
+      - name: Generar backend.hcl (solo S3)
+        run: |
+          : "${TF_BACKEND_BUCKET?Se requiere secret TF_BACKEND_BUCKET}"
+          : "${TF_BACKEND_KEY_PREFIX?Se requiere secret TF_BACKEND_KEY_PREFIX}"
+
+          cat > backend.hcl <<EOF
+          bucket  = "${TF_BACKEND_BUCKET}"
+          key     = "${TF_BACKEND_KEY_PREFIX}/${{ inputs.environment }}/terraform.tfstate"
+          region  = "${{ inputs.aws_region }}"
+          encrypt = true
+          EOF
+        env:
+          TF_BACKEND_BUCKET: ${{ secrets.TF_BACKEND_BUCKET }}
+          TF_BACKEND_KEY_PREFIX: ${{ secrets.TF_BACKEND_KEY_PREFIX }}
+
+      - name: Terraform Init (backend S3)
+        run: |
+          terraform init -backend-config=backend.hcl -upgrade
+
+      - name: Seleccionar/crear Workspace
+        run: |
+          terraform workspace select "${{ inputs.environment }}" || terraform workspace new "${{ inputs.environment }}"
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Plan
+        if: inputs.action == 'plan'
+        id: plan
+        run: |
+          set -e
+          PLAN_ARGS=""
+          if [ -n "${{ inputs.var_file }}" ]; then
+            PLAN_ARGS="-var-file=${{ inputs.var_file }}"
+          fi
+          terraform plan -no-color -out=tfplan $PLAN_ARGS
+          terraform show -no-color tfplan > tfplan.txt
+
+      - name: Publicar plan como artefacto
+        if: inputs.action == 'plan'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-${{ inputs.environment }}
+          path: |
+            ${{ inputs.tf_dir }}/tfplan
+            ${{ inputs.tf_dir }}/tfplan.txt
+
+      - name: Comentar plan en PR (si aplica)
+        if: inputs.action == 'plan' && github.event_name == 'pull_request'
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: terraform-plan-${{ inputs.environment }}
+          recreate: true
+          path: ${{ inputs.tf_dir }}/tfplan.txt
+
+      - name: Terraform Apply (auto-approve)
+        if: inputs.action == 'apply'
+        run: |
+          APPLY_ARGS=""
+          if [ -n "${{ inputs.var_file }}" ]; then
+            APPLY_ARGS="-var-file=${{ inputs.var_file }}"
+          fi
+          terraform apply -auto-approve $APPLY_ARGS
+
+      - name: Terraform Destroy (auto-approve)
+        if: inputs.action == 'destroy'
+        run: |
+          DESTROY_ARGS=""
+          if [ -n "${{ inputs.var_file }}" ]; then
+            DESTROY_ARGS="-var-file=${{ inputs.var_file }}"
+          fi
+          terraform destroy -auto-approve $DESTROY_ARGS
