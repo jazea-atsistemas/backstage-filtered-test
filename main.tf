@@ -61,19 +61,31 @@ module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "~> 21.6.1"
 
-  name    = local.name
+  name               = local.name
   kubernetes_version = var.k8s_version
 
-  vpc_id     = module.vpc.vpc_id
-  subnet_ids = module.vpc.private_subnets
+  addons = {
+    coredns                = {}
+    eks-pod-identity-agent = {
+      before_compute = true
+    }
+    kube-proxy             = {}
+    vpc-cni                = {
+      before_compute = true
+    }
+  }
+
+  endpoint_public_access  = true
+  endpoint_private_access = false
+
+  enable_cluster_creator_admin_permissions = true
+
+  vpc_id                   = module.vpc.vpc_id
+  subnet_ids               = module.vpc.private_subnets
 
   enable_irsa = true
 
-  endpoint_public_access = true
 
-#  manage_aws_auth_configmap = true
-#  aws_auth_roles            = var.admin_roles
-#  aws_auth_users            = var.admin_users
 
   eks_managed_node_groups = {
     default = {
@@ -82,8 +94,8 @@ module "eks" {
       desired_size   = var.node_desired
       instance_types = [var.node_instance_type]
       capacity_type  = var.capacity_type
-      labels = { "workload" = "general" }
-      tags   = { Project = var.project, Environment = var.environment }
+      labels         = { "workload" = "general" }
+      tags           = { Project = var.project, Environment = var.environment }
     }
   }
 
