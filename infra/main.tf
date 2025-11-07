@@ -57,6 +57,16 @@ module "vpc" {
 ########
 #  EKS #
 ########
+resource "aws_launch_template" "nodes" {
+  name = "backstage-eks-nodes"
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"    # IMDSv2
+    http_put_response_hop_limit = 2             # <-- clave
+  }
+}
+
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
   version = "~> 21.6.1"
@@ -96,6 +106,9 @@ module "eks" {
       capacity_type  = var.capacity_type
       labels         = { "workload" = "general" }
       tags           = { Project = var.project, Environment = var.environment }
+      metadata_options = {
+        http_put_response_hop_limit = 2
+      }
     }
   }
 
@@ -109,162 +122,162 @@ module "eks" {
 #########################################
 ## Providers Kubernetes y Helm (EKS API) #
 #########################################
-#
-#data "aws_eks_cluster" "this" {
-#  name = module.eks.cluster_name
-#}
-#
-#data "aws_eks_cluster_auth" "this" {
-#  name = module.eks.cluster_name
-#}
-#
-#provider "kubernetes" {
-#  host                   = data.aws_eks_cluster.this.endpoint
-#  cluster_ca_certificate = base64decode(data.aws_eks_cluster.this.certificate_authority[0].data)
-#  token                  = data.aws_eks_cluster_auth.this.token
-#}
-#
-#provider "helm" {
-#  kubernetes = {
-#    host                   = data.aws_eks_cluster.this.endpoint
-#    cluster_ca_certificate = base64decode(data.aws_eks_cluster.this.certificate_authority[0].data)
-#    token                  = data.aws_eks_cluster_auth.this.token
-#  }
-#}
-#
-###############################
-## IRSA + AWS LB Controller   #
-###############################
-#
-#module "lb_controller_irsa" {
-#  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts"
-#  version = "~> 6.2.2"
-#
-#  name                       = "${local.name}-alb-role"
-#  attach_load_balancer_controller_policy = true
-#
-#  oidc_providers = {
-#    one = {
-#      provider_arn               = module.eks.oidc_provider_arn
-#      namespace_service_accounts = ["kube-system:aws-load-balancer-controller"]
-#    }
-#  }
-#
-#  tags = { Project = var.project, Environment = var.environment }
-#}
-#
-#resource "helm_release" "aws_load_balancer_controller" {
-#  name       = "aws-load-balancer-controller"
-#  repository = "https://aws.github.io/eks-charts"
-#  chart      = "aws-load-balancer-controller"
-#  namespace  = "kube-system"
-#  create_namespace = false
-#
-#  values = [yamlencode({
-#    clusterName = module.eks.cluster_name
-#    region      = var.region
-#    serviceAccount = {
-#      create = true
-#      name   = "aws-load-balancer-controller"
-#      annotations = {
-#        "eks.amazonaws.com/role-arn" = module.lb_controller_irsa.arn
-#      }
-#    }
-#  })]
-#
-#  depends_on = [module.eks, module.lb_controller_irsa]
-#}
-#
-###############################
-## PostgreSQL (Bitnami)       #
-###############################
-#
-#resource "random_password" "postgres" {
-#  length  = 18
-#  special = false
-#}
-#
-#resource "helm_release" "postgresql" {
-#  name       = "backstage-postgresql"
-#  repository = "https://charts.bitnami.com/bitnami"
-#  chart      = "postgresql"
-#  namespace  = "backstage"
-#  create_namespace = true
-#
-#  values = [yamlencode({
-#    auth = {
-#      username = "backstage"
-#      password = random_password.postgres.result
-#      database = "backstage"
-#    }
-#    primary = {
-#      persistence = { enabled = true, size = "20Gi" }
-#      resources   = {
-#        requests = { cpu = "500m", memory = "1Gi" }
-#        limits   = { cpu = "1",    memory = "2Gi" }
-#      }
-#    }
-#  })]
-#
-#  depends_on = [module.eks]
-#}
-#
-###############################
-## Backstage (Helm chart)     #
-###############################
-#
-#resource "helm_release" "backstage" {
-#  name       = "backstage"
-#  repository = "https://backstage.github.io/charts"
-#  chart      = "backstage"
-#  namespace  = "backstage"
-#  create_namespace = true
-#
-#  values = [yamlencode({
-#    image = {
-#      registry   = "ghcr.io"
-#      repository = "backstage/backstage"
-#      tag        = "latest"
-#      pullPolicy = "IfNotPresent"
-#    }
-#    replicaCount = 1
-#    resources = {
-#      requests = { cpu = "500m", memory = "1500Mi" }
-#      limits   = { cpu = "1",    memory = "2Gi" }
-#    }
-#
-#    appConfig = {
-#      app = { baseUrl = "https://${var.backstage_host}" }
-#      backend = {
-#        baseUrl = "https://${var.backstage_host}"
-#        database = {
-#          client = "pg"
-#          connection = {
-#            host     = "backstage-postgresql"
-#            port     = 5432
-#            user     = "backstage"
-#            password = random_password.postgres.result
-#            database = "backstage"
-#          }
-#        }
-#      }
-#    }
-#
-#    ingress = {
-#      enabled    = true
-#      className  = "alb"
-#      annotations = {
-#        "kubernetes.io/ingress.class"               = "alb"
-#        "alb.ingress.kubernetes.io/scheme"          = "internet-facing"
-#        "alb.ingress.kubernetes.io/target-type"     = "ip"
-#        "alb.ingress.kubernetes.io/listen-ports"    = "[{\"HTTP\": 80}]"
-#      }
-#      hosts = [{
-#        host  = var.backstage_host
-#        paths = [ { path = "/", pathType = "Prefix" } ]
-#      }]
-#    }
-#  })]
-#
-#  depends_on = [module.eks, helm_release.postgresql, helm_release.aws_load_balancer_controller]
-#}
+
+data "aws_eks_cluster" "this" {
+  name = module.eks.cluster_name
+}
+
+data "aws_eks_cluster_auth" "this" {
+  name = module.eks.cluster_name
+}
+
+provider "kubernetes" {
+  host                   = data.aws_eks_cluster.this.endpoint
+  cluster_ca_certificate = base64decode(data.aws_eks_cluster.this.certificate_authority[0].data)
+  token                  = data.aws_eks_cluster_auth.this.token
+}
+
+provider "helm" {
+  kubernetes = {
+    host                   = data.aws_eks_cluster.this.endpoint
+    cluster_ca_certificate = base64decode(data.aws_eks_cluster.this.certificate_authority[0].data)
+    token                  = data.aws_eks_cluster_auth.this.token
+  }
+}
+
+##############################
+# IRSA + AWS LB Controller   #
+##############################
+
+module "lb_controller_irsa" {
+  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts"
+  version = "~> 6.2.2"
+
+  name                       = "${local.name}-alb-role"
+  attach_load_balancer_controller_policy = true
+
+  oidc_providers = {
+    one = {
+      provider_arn               = module.eks.oidc_provider_arn
+      namespace_service_accounts = ["kube-system:aws-load-balancer-controller"]
+    }
+  }
+
+  tags = { Project = var.project, Environment = var.environment }
+}
+
+resource "helm_release" "aws_load_balancer_controller" {
+  name       = "aws-load-balancer-controller"
+  repository = "https://aws.github.io/eks-charts"
+  chart      = "aws-load-balancer-controller"
+  namespace  = "kube-system"
+  create_namespace = false
+
+  values = [yamlencode({
+    clusterName = module.eks.cluster_name
+    region      = var.region
+    serviceAccount = {
+      create = true
+      name   = "aws-load-balancer-controller"
+      annotations = {
+        "eks.amazonaws.com/role-arn" = module.lb_controller_irsa.arn
+      }
+    }
+  })]
+
+  depends_on = [module.eks, module.lb_controller_irsa]
+}
+
+##############################
+# PostgreSQL (Bitnami)       #
+##############################
+
+resource "random_password" "postgres" {
+  length  = 18
+  special = false
+}
+
+resource "helm_release" "postgresql" {
+  name       = "backstage-postgresql"
+  repository = "https://charts.bitnami.com/bitnami"
+  chart      = "postgresql"
+  namespace  = "backstage"
+  create_namespace = true
+
+  values = [yamlencode({
+    auth = {
+      username = "backstage"
+      password = random_password.postgres.result
+      database = "backstage"
+    }
+    primary = {
+      persistence = { enabled = true, size = "20Gi" }
+      resources   = {
+        requests = { cpu = "500m", memory = "1Gi" }
+        limits   = { cpu = "1",    memory = "2Gi" }
+      }
+    }
+  })]
+
+  depends_on = [module.eks]
+}
+
+##############################
+# Backstage (Helm chart)     #
+##############################
+
+resource "helm_release" "backstage" {
+  name       = "backstage"
+  repository = "https://backstage.github.io/charts"
+  chart      = "backstage"
+  namespace  = "backstage"
+  create_namespace = true
+
+  values = [yamlencode({
+    image = {
+      registry   = "ghcr.io"
+      repository = "backstage/backstage"
+      tag        = "latest"
+      pullPolicy = "IfNotPresent"
+    }
+    replicaCount = 1
+    resources = {
+      requests = { cpu = "500m", memory = "1500Mi" }
+      limits   = { cpu = "1",    memory = "2Gi" }
+    }
+
+    appConfig = {
+      app = { baseUrl = "https://${var.backstage_host}" }
+      backend = {
+        baseUrl = "https://${var.backstage_host}"
+        database = {
+          client = "pg"
+          connection = {
+            host     = "backstage-postgresql"
+            port     = 5432
+            user     = "backstage"
+            password = random_password.postgres.result
+            database = "backstage"
+          }
+        }
+      }
+    }
+
+    ingress = {
+      enabled    = true
+      className  = "alb"
+      annotations = {
+        "kubernetes.io/ingress.class"               = "alb"
+        "alb.ingress.kubernetes.io/scheme"          = "internet-facing"
+        "alb.ingress.kubernetes.io/target-type"     = "ip"
+        "alb.ingress.kubernetes.io/listen-ports"    = "[{\"HTTP\": 80}]"
+      }
+      hosts = [{
+        host  = var.backstage_host
+        paths = [ { path = "/", pathType = "Prefix" } ]
+      }]
+    }
+  })]
+
+  depends_on = [module.eks, helm_release.postgresql, helm_release.aws_load_balancer_controller]
+}
