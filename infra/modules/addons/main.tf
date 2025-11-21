@@ -4,7 +4,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 6.0"
+      version = ">= 6.0.0"
     }
     kubernetes = {
       source  = "hashicorp/kubernetes"
@@ -43,41 +43,37 @@ locals {
   )
 }
 
-data "aws_iam_policy_document" "ebs_csi_assume_role" {
-  statement {
-    effect = "Allow"
 
-    principals {
-      type        = "Federated"
-      identifiers = [var.oidc_provider_arn]
-    }
-
-    actions = [
-      "sts:AssumeRoleWithWebIdentity",
-    ]
-
-    # IMPORTANTE: las condition keys llevan el dominio del OIDC + ":sub"
-    condition {
-      test     = "StringEquals"
-      variable = "${local.oidc_provider_hostpath}:sub"
-      values   = [
-        "system:serviceaccount:kube-system:ebs-csi-controller-sa",
-      ]
-    }
-
-    # (Opcional) si quieres también aud:
-    # condition {
-    #   test     = "StringEquals"
-    #   variable = "${replace(local.oidc_provider_url, "https://", "")}:aud"
-    #   values   = ["sts.amazonaws.com"]
-    # }
-  }
-}
+# IAM para EBS CSI
+data "aws_caller_identity" "current" {}
 
 resource "aws_iam_role" "ebs_csi" {
-  name               = "${var.project}-${var.environment}-ebs-csi-role"
-  assume_role_policy = data.aws_iam_policy_document.ebs_csi_assume_role.json
+  name = "${var.cluster_name}-ebs-csi-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Principal = {
+        Federated = var.oidc_provider_arn
+      }
+      Action = "sts:AssumeRoleWithWebIdentity"
+      Condition = {
+        StringEquals = {
+          "${local.oidc_provider_hostpath}:sub" = "system:serviceaccount:kube-system:ebs-csi-controller-sa"
+          "${local.oidc_provider_hostpath}:aud" = "sts.amazonaws.com"
+        }
+      }
+
+    }]
+  })
 }
+
+resource "aws_iam_role_policy_attachment" "ebs_csi_policy" {
+  role       = aws_iam_role.ebs_csi.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
+}
+
 
 # Aquí puedes añadir política gestionada/inline para EBS CSI según tu versión
 # ...
@@ -101,7 +97,7 @@ resource "helm_release" "aws_load_balancer_controller" {
 
   set {
     name  = "serviceAccount.create"
-    value = "false"
+    value = "true"
   }
 
   set {
@@ -116,7 +112,6 @@ resource "helm_release" "aws_load_balancer_controller" {
 }
 
 resource "kubernetes_storage_class_v1" "gp3" {
-
   metadata {
     name = "gp3"
     annotations = {
@@ -124,9 +119,10 @@ resource "kubernetes_storage_class_v1" "gp3" {
     }
   }
 
-  storage_provisioner            = "ebs.csi.aws.com"
-  volume_binding_mode    = "WaitForFirstConsumer"
-  reclaim_policy         = "Delete"
+  # Nuevo nombre de atributo en provider 2.38
+  storage_provisioner   = "ebs.csi.aws.com"
+  volume_binding_mode   = "WaitForFirstConsumer"
+  reclaim_policy        = "Delete"
   allow_volume_expansion = true
 
   parameters = {
