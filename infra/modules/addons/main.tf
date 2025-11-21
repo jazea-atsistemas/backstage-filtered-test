@@ -35,27 +35,48 @@ provider "helm" {
   }
 }
 
-# IAM para EBS CSI
-data "aws_caller_identity" "current" {}
+locals {
+  oidc_provider_hostpath = replace(
+    element(split("oidc-provider/", var.oidc_provider_arn), 1),
+    "https://",
+    ""
+  )
+}
+
+data "aws_iam_policy_document" "ebs_csi_assume_role" {
+  statement {
+    effect = "Allow"
+
+    principals {
+      type        = "Federated"
+      identifiers = [var.oidc_provider_arn]
+    }
+
+    actions = [
+      "sts:AssumeRoleWithWebIdentity",
+    ]
+
+    # IMPORTANTE: las condition keys llevan el dominio del OIDC + ":sub"
+    condition {
+      test     = "StringEquals"
+      variable = "${local.oidc_provider_hostpath}:sub"
+      values   = [
+        "system:serviceaccount:kube-system:ebs-csi-controller-sa",
+      ]
+    }
+
+    # (Opcional) si quieres también aud:
+    # condition {
+    #   test     = "StringEquals"
+    #   variable = "${replace(local.oidc_provider_url, "https://", "")}:aud"
+    #   values   = ["sts.amazonaws.com"]
+    # }
+  }
+}
 
 resource "aws_iam_role" "ebs_csi" {
-  name = "${var.cluster_name}-ebs-csi-role"
-
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect = "Allow"
-      Principal = {
-        Federated = var.oidc_provider_arn
-      }
-      Action = "sts:AssumeRoleWithWebIdentity"
-      Condition = {
-        StringEquals = {
-          "sts.amazonaws.com" = "true"
-        }
-      }
-    }]
-  })
+  name               = "${var.project}-${var.environment}-ebs-csi-role"
+  assume_role_policy = data.aws_iam_policy_document.ebs_csi_assume_role.json
 }
 
 # Aquí puedes añadir política gestionada/inline para EBS CSI según tu versión
@@ -95,6 +116,7 @@ resource "helm_release" "aws_load_balancer_controller" {
 }
 
 resource "kubernetes_storage_class_v1" "gp3" {
+
   metadata {
     name = "gp3"
     annotations = {
@@ -102,7 +124,7 @@ resource "kubernetes_storage_class_v1" "gp3" {
     }
   }
 
-  provisioner            = "ebs.csi.aws.com"
+  storage_provisioner            = "ebs.csi.aws.com"
   volume_binding_mode    = "WaitForFirstConsumer"
   reclaim_policy         = "Delete"
   allow_volume_expansion = true

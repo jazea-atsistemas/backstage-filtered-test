@@ -13,6 +13,7 @@ inputs = {
   cluster_certificate_authority_data = dependency.eks.outputs.cluster_certificate_authority_data
   cluster_auth_token                 = dependency.eks.outputs.cluster_auth_token
   oidc_provider_arn                  = dependency.eks.outputs.oidc_provider_arn
+  oidc_issuer_url                    = dependency.eks.outputs.oidc_issuer_url
 }
 
 terraform {
