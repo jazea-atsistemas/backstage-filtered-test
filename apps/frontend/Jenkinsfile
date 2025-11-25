@@ -1,0 +1,47 @@
+pipeline {
+  agent any
+
+  environment {
+    REGISTRY       = credentials('docker-registry-url')      // e.g. ghcr.io/your-org
+    REGISTRY_CRED  = 'docker-registry-credentials-id'
+    IMAGE_NAME     = "test-frontend"
+    IMAGE_TAG      = "1.0.0"
+    KUBE_NAMESPACE = "dev"
+  }
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Docker Build & Push') {
+      steps {
+        dir('frontend') {
+          script {
+            def img = "${env.REGISTRY}/${env.IMAGE_NAME}:${env.IMAGE_TAG}"
+            withCredentials([usernamePassword(credentialsId: env.REGISTRY_CRED, usernameVariable: 'REG_USER', passwordVariable: 'REG_PASS')]) {
+              sh '''
+                echo "$REG_PASS" | docker login "$REGISTRY" -u "$REG_USER" --password-stdin
+                docker build -t ''' + '"${img}"' + ''' .
+                docker push ''' + '"${img}"' + '''
+              '''
+            }
+          }
+        }
+      }
+    }
+
+    stage('Deploy to Kubernetes') {
+      steps {
+        dir('frontend') {
+          sh '''
+            kubectl apply -n "$KUBE_NAMESPACE" -f k8s/deployment.yaml
+            kubectl apply -n "$KUBE_NAMESPACE" -f k8s/service.yaml
+          '''
+        }
+      }
+    }
+  }
+}
