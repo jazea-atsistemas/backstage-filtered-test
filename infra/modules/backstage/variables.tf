@@ -32,3 +32,18 @@ variable "eks_token" {
   description = "EKS cluster auth token"
   type        = string
 }
+
+variable "zone_id" {
+  description = "Zone ID to create dns entry in"
+  type        = string
+}
+
+variable "zone_name" {
+  description = "Zone name"
+  type        = string
+}
+
+variable "app_config" {
+  description = "Backstage app config map"
+  type        = string
+}
