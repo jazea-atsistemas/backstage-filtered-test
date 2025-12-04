@@ -1,12 +1,3 @@
-locals {
-  oidc_provider_hostpath = replace(
-    element(split("oidc-provider/", var.oidc_provider_arn), 1),
-    "https://",
-    ""
-  )
-}
-
-
 # IAM para EBS CSI
 resource "aws_iam_role" "ebs_csi" {
   name = "${var.cluster_name}-ebs-csi-role"

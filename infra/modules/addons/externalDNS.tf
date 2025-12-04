@@ -100,7 +100,7 @@ resource "helm_release" "external_dns" {
       policy = "upsert-only"
 
       # Optional but recommended: limit which domains can be modified
-      domainFilters = ["devops-knowmadmood.es"]
+      domainFilters = ["devops-knowmadmood.com"]
 
 
       sources = [
