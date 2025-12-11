@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: backstage-postgres
+    environment:
+      POSTGRES_USER: backstage
+      POSTGRES_PASSWORD: backstage
+      POSTGRES_DB: backstage
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "backstage"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backstage:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: backstage-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      APP_CONFIG_app_baseUrl: http://localhost:3000
+      APP_CONFIG_backend_baseUrl: http://localhost:7007
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: backstage
+      POSTGRES_PASSWORD: backstage
+      POSTGRES_DB: backstage
+      AUTH_GITHUB_CLIENT_ID: SECRET-WAS-HERE
+      AUTH_GITHUB_CLIENT_SECRET: SECRET-WAS-HERE
+      GITHUB_TOKEN: SECRET-WAS-HERE 
+    ports:
+      - "3000:7007"
+      - "7007:7007"
+
+volumes:
+  pgdata:
