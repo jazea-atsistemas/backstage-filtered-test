@@ -1,0 +1,22 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: knowmadmood
+spec:
+  type: team
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: ivan-knowmad-mood 
+spec:
+  memberOf: [knowmadmood]
+---
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: aalbujar1
+spec:
+  memberOf: [knowmadmood]
