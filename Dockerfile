@@ -115,3 +115,28 @@ ENV NODE_ENV=production
 ENV NODE_OPTIONS="--no-node-snapshot"
 
 CMD ["node", "packages/backend", "--config", "app-config.yaml", "--config", "app-config.production.yaml"]
+
+# Stage 4 - Add MkDocs and TechDocs dependencies
+USER root
+RUN apt-get update && apt-get install -y \
+    python3 \
+    python3-venv \
+    python3-pip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create a virtualenv in a neutral location
+RUN python3 -m venv /opt/venv
+
+# Upgrade pip inside the venv
+RUN /opt/venv/bin/pip install --upgrade pip
+
+# Install mkdocs and plugins
+RUN /opt/venv/bin/pip install \
+    mkdocs \
+    mkdocs-material \
+    mkdocs-techdocs-core
+
+# Make venv available globally
+ENV PATH="/opt/venv/bin:${PATH}"
+ 
+USER node
