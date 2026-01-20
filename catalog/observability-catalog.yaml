@@ -1,0 +1,41 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: observability-system
+  title: Observability Stack
+  description: Monitoring, logging, and visualization infrastructure.
+spec:
+  owner: group:default/knowmadmood
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: prometheus
+  title: Prometheus
+  description: Time-series database for monitoring and alerting.
+spec:
+  type: monitoring
+  owner: group:default/knowmadmood
+  system: observability-system
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: grafana
+  title: Grafana
+  description: Visualization and dashboard platform.
+spec:
+  type: visualization
+  owner: group:default/knowmadmood
+  system: observability-system
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: loki
+  title: Loki
+  description: Log aggregation system.
+spec:
+  type: logging
+  owner: group:default/knowmadmood
+  system: observability-system
