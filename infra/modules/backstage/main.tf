@@ -42,6 +42,111 @@ resource "aws_acm_certificate_validation" "backstage" {
   validation_record_fqdns = [aws_route53_record.backstage_validation.fqdn]
 }
 
+resource "kubernetes_service_account" "backstage" {
+  metadata {
+    name      = "backstage"
+    namespace = "backstage"
+  }
+}
+
+resource "kubernetes_cluster_role" "backstage_read" {
+  metadata {
+    name = "backstage-read"
+  }
+
+  # Core API
+  rule {
+    api_groups = [""]
+    resources = [
+      "pods",
+      "services",
+      "endpoints",
+      "configmaps",
+      "secrets",
+      "events",
+      "namespaces",
+      "nodes",
+      "resourcequotas",
+      "limitranges",
+    ]
+    verbs = ["get", "list", "watch"]
+  }
+
+  # Pod logs (subresource)
+  rule {
+    api_groups = [""]
+    resources  = ["pods/log"]
+    verbs      = ["get"]
+  }
+
+  # Pod deletion (destructive)
+  rule {
+    api_groups = [""]
+    resources  = ["pods"]
+    verbs      = ["delete"]
+  }
+
+  # Apps API
+  rule {
+    api_groups = ["apps"]
+    resources = [
+      "deployments",
+      "replicasets",
+      "statefulsets",
+      "daemonsets",
+    ]
+    verbs = ["get", "list", "watch"]
+  }
+
+  # Batch API
+  rule {
+    api_groups = ["batch"]
+    resources = [
+      "jobs",
+      "cronjobs",
+    ]
+    verbs = ["get", "list", "watch"]
+  }
+
+  # Autoscaling API
+  rule {
+    api_groups = ["autoscaling"]
+    resources  = ["horizontalpodautoscalers"]
+    verbs      = ["get", "list", "watch"]
+  }
+
+  # Networking API
+  rule {
+    api_groups = ["networking.k8s.io"]
+    resources  = ["ingresses"]
+    verbs      = ["get", "list", "watch"]
+  }
+
+  # Metrics API
+  rule {
+    api_groups = ["metrics.k8s.io"]
+    resources  = ["pods", "nodes"]
+    verbs      = ["get", "list"]
+  }
+}
+
+resource "kubernetes_cluster_role_binding" "backstage_read" {
+  metadata {
+    name = "backstage-read"
+  }
+
+  subject {
+    kind      = "ServiceAccount"
+    name      = kubernetes_service_account.backstage.metadata[0].name
+    namespace = kubernetes_service_account.backstage.metadata[0].namespace
+  }
+
+  role_ref {
+    kind      = "ClusterRole"
+    name      = kubernetes_cluster_role.backstage_read.metadata[0].name
+    api_group = "rbac.authorization.k8s.io"
+  }
+}
 
 resource "helm_release" "backstage" {
   name             = "backstage"
@@ -80,6 +185,10 @@ resource "helm_release" "backstage" {
           pullSecrets = ["imagepullsecret"]
         }
         appConfig = jsondecode(var.app_config)
+      }
+      serviceAccount = {
+        create = false
+        name   = kubernetes_service_account.backstage.metadata[0].name
       }
     }
   )]
