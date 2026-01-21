@@ -1,35 +1,13 @@
-resource "kubernetes_namespace_v1" "monitoring" {
-  metadata {
-    name = var.namespace
-  }
-}
-
-# PVC for Loki
-resource "kubernetes_persistent_volume_claim_v1" "loki" {
-  metadata {
-    name      = "loki"
-    namespace = kubernetes_namespace_v1.monitoring.metadata[0].name
-  }
-
-  spec {
-    access_modes = ["ReadWriteOnce"]
-    resources {
-      requests = {
-        storage = var.storage_size
-      }
-    }
-    storage_class_name = "gp3"
-  }
-}
-
 # Helm Release for Loki (Single Binary mode for MVP)
 resource "helm_release" "loki" {
   name       = "loki"
   repository = "https://grafana.github.io/helm-charts"
   chart      = "loki"
-  namespace  = kubernetes_namespace_v1.monitoring.metadata[0].name
+  namespace  = var.namespace
 
   values = [yamlencode({
+    deploymentMode = "singleBinary"
+
     loki = {
       auth_enabled = false
       commonConfig = {
@@ -38,12 +16,37 @@ resource "helm_release" "loki" {
       storage = {
         type = "filesystem"
       }
+
+      schemaConfig = {
+        configs = [
+          {
+            from         = "2024-01-01"
+            store        = "tsdb"
+            object_store = "filesystem"
+            schema       = "v13"
+            index = {
+              prefix = "loki_index_"
+              period = "24h"
+            }
+          }
+        ]
+      }
     }
+
     singleBinary = {
       replicas = 1
       persistence = {
         enabled       = true
-        existingClaim = kubernetes_persistent_volume_claim_v1.loki.metadata[0].name
+      }
+      resources = {
+        requests = {
+          cpu    = "100m"
+          memory = "512Mi"
+        }
+        limits = {
+          cpu    = "500m"
+          memory = "1Gi"
+        }
       }
       resources = {
         limits = {
@@ -56,6 +59,15 @@ resource "helm_release" "loki" {
         }
       }
     }
+
+    # Explicitly disable scalable targets
+    backend = { replicas = 0 }
+    read    = { replicas = 0 }
+    write   = { replicas = 0 }
+
+    chunksCache = { enabled = false }
+    resultsCache = { enabled = false }
+
     gateway = {
       enabled = false
     }
