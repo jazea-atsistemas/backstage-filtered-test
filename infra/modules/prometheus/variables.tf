@@ -24,3 +24,9 @@ variable "storage_size" {
   type        = string
   default     = "10Gi"
 }
+
+variable "region" {
+  description = "AWS region"
+  type        = string
+  default     = "eu-west-1"
+}

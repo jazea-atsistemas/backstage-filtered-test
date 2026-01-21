@@ -1,8 +1,14 @@
+resource "kubernetes_namespace_v1" "monitoring" {
+  metadata {
+    name = var.namespace
+  }
+}
+
 # PVC for Loki
 resource "kubernetes_persistent_volume_claim_v1" "loki" {
   metadata {
     name      = "loki"
-    namespace = var.namespace
+    namespace = kubernetes_namespace_v1.monitoring.metadata[0].name
   }
 
   spec {
@@ -21,7 +27,7 @@ resource "helm_release" "loki" {
   name       = "loki"
   repository = "https://grafana.github.io/helm-charts"
   chart      = "loki"
-  namespace  = var.namespace
+  namespace  = kubernetes_namespace_v1.monitoring.metadata[0].name
 
   values = [yamlencode({
     loki = {

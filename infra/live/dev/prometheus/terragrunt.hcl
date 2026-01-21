@@ -16,4 +16,5 @@ inputs = {
   cluster_auth_token                 = dependency.eks.outputs.cluster_auth_token
   namespace                          = "monitoring"
   storage_size                       = "10Gi"
+  region                             = "eu-west-1"
 }

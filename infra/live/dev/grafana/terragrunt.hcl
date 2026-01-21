@@ -17,4 +17,5 @@ inputs = {
   namespace                          = "monitoring"
   storage_size                       = "5Gi"
   admin_password                     = SECRET-WAS-HERE
+  region                             = "eu-west-1"
 }

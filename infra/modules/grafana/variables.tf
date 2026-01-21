@@ -30,3 +30,9 @@ variable "admin_password" {
   type        = string
   default     = "admin"
 }
+
+variable "region" {
+  description = "AWS region"
+  type        = string
+  default     = "eu-west-1"
+}
