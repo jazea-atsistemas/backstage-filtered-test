@@ -45,6 +45,16 @@ resource "helm_release" "loki" {
         enabled       = true
         existingClaim = kubernetes_persistent_volume_claim_v1.loki.metadata[0].name
       }
+      resources = {
+        limits = {
+          cpu    = "500m"
+          memory = "1.5Gi"
+        }
+        requests = {
+          cpu    = "100m"
+          memory = "512Mi"
+        }
+      }
     }
     gateway = {
       enabled = false
