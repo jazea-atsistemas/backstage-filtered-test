@@ -22,6 +22,26 @@ resource "kubernetes_persistent_volume_claim_v1" "grafana" {
   }
 }
 
+locals {
+  dashboard_files = fileset("${path.module}/../../dashboards", "*.json")
+}
+
+resource "kubernetes_config_map" "dashboards" {
+  for_each = local.dashboard_files
+
+  metadata {
+    name      = "grafana-dashboard-${replace(each.value, ".json", "")}"
+    namespace = kubernetes_namespace_v1.monitoring.metadata[0].name
+    labels = {
+      grafana_dashboard = "1"
+    }
+  }
+
+  data = {
+    "${each.value}" = file("${path.module}/../../dashboards/${each.value}")
+  }
+}
+
 # Helm Release for Grafana
 resource "helm_release" "grafana" {
   name       = "grafana"
@@ -43,6 +63,13 @@ resource "helm_release" "grafana" {
         "alb.ingress.kubernetes.io/target-type" = "ip"
       }
       path = "/"
+    }
+    sidecar = {
+      dashboards = {
+        enabled = true
+        label   = "grafana_dashboard"
+        folder  = "/tmp/dashboards"
+      }
     }
   })]
 }
