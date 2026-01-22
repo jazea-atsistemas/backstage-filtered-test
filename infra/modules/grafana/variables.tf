@@ -36,3 +36,14 @@ variable "region" {
   type        = string
   default     = "eu-west-1"
 }
+
+variable "zone_id" {
+  description = "Zone ID to create dns entry in"
+  type        = string
+}
+
+variable "zone_name" {
+  description = "Zone name"
+  type        = string
+}
+

@@ -10,6 +10,10 @@ dependency "eks" {
   config_path = "../eks"
 }
 
+dependency "dns" {
+  config_path = "../../base/dns"
+}
+
 inputs = {
   cluster_endpoint                   = dependency.eks.outputs.cluster_endpoint
   cluster_certificate_authority_data = dependency.eks.outputs.cluster_certificate_authority_data
@@ -18,4 +22,6 @@ inputs = {
   storage_size                       = "5Gi"
   admin_password                     = SECRET-WAS-HERE
   region                             = "eu-west-1"
+  zone_id         = dependency.dns.outputs.zone_id
+  zone_name       = dependency.dns.outputs.zone_name
 }
