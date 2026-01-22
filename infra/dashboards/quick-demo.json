@@ -48,7 +48,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "editorMode": "code",
-          "expr": "sum(rate(http_requests_total{app=\"golden-path-microservice\"}[5m]))",
+          "expr": "sum(rate(http_requests_total{namespace=\"mvp\", pod=~\"golden-path-microservice.*\"}[5m]))",
           "legendFormat": "Request Rate",
           "range": true,
           "refId": "A"
@@ -78,7 +78,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "editorMode": "code",
-          "expr": "sum(rate(http_requests_total{app=\"golden-path-microservice\", status=~\"5..\"}[5m])) / sum(rate(http_requests_total{app=\"golden-path-microservice\"}[5m]))",
+          "expr": "sum(rate(http_requests_total{namespace=\"mvp\", pod=~\"golden-path-microservice.*\", status=~\"5..\"}[5m])) / sum(rate(http_requests_total{namespace=\"mvp\", pod=~\"golden-path-microservice.*\"}[5m]))",
           "legendFormat": "Error Ratio",
           "range": true,
           "refId": "A"
@@ -116,7 +116,7 @@
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "editorMode": "code",
-          "expr": "sum(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{namespace=\"mvp\", pod=~\"golden-path-microservice.*\"}) by (pod)",
+          "expr": "sum(irate(container_cpu_usage_seconds_total{namespace=\"mvp\", pod=~\"golden-path-microservice.*\", container!=\"\"}[5m])) by (pod)",
           "legendFormat": "{{pod}}",
           "range": true,
           "refId": "A"
