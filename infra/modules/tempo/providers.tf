@@ -4,13 +4,17 @@ terraform {
   required_providers {
     kubernetes = {
       source  = "hashicorp/kubernetes"
-      version = "~> 2.10"
+      version = "~> 2.38"
     }
     helm = {
       source  = "hashicorp/helm"
-      version = ">= 2.5"
+      version = "~> 3.1.1"
     }
   }
+}
+
+provider "aws" {
+  region = var.region
 }
 
 provider "kubernetes" {
@@ -20,7 +24,7 @@ provider "kubernetes" {
 }
 
 provider "helm" {
-  kubernetes {
+  kubernetes = {
     host                   = var.cluster_endpoint
     cluster_ca_certificate = base64decode(var.cluster_certificate_authority_data)
     token                  = var.cluster_auth_token
