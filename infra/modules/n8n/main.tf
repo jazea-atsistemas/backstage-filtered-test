@@ -1,3 +1,29 @@
+locals {
+  dns_name = "n8n.${var.zone_name}"
+}
+
+resource "aws_acm_certificate" "n8n" {
+  domain_name       = local.dns_name
+  validation_method = "DNS"
+}
+
+locals {
+  validation = tolist(aws_acm_certificate.n8n.domain_validation_options)[0]
+}
+
+resource "aws_route53_record" "n8n_validation" {
+  zone_id = var.zone_id
+  name    = local.validation.resource_record_name
+  type    = local.validation.resource_record_type
+  records = [local.validation.resource_record_value]
+  ttl     = 60
+}
+
+resource "aws_acm_certificate_validation" "n8n" {
+  certificate_arn         = aws_acm_certificate.n8n.arn
+  validation_record_fqdns = [aws_route53_record.n8n_validation.fqdn]
+}
+
 # Namespace for n8n
 resource "kubernetes_namespace_v1" "n8n" {
   metadata {
@@ -35,10 +61,9 @@ resource "kubernetes_persistent_volume_claim_v1" "n8n" {
 }
 
 # Helm Release for n8n
-# Using 8gears OCI registry as found in search
 resource "helm_release" "n8n" {
   name       = "n8n"
-  repository = "oci://8gears.container-registry.com/library"
+  repository = "https://8gears.github.io/n8n-helm-chart"
   chart      = "n8n"
   namespace  = kubernetes_namespace_v1.n8n.metadata[0].name
 
@@ -48,6 +73,28 @@ resource "helm_release" "n8n" {
     persistence = {
       enabled       = true
       existingClaim = kubernetes_persistent_volume_claim_v1.n8n.metadata[0].name
+    }
+    ingress = {
+      enabled = true
+      annotations = {
+        "kubernetes.io/ingress.class"               = "alb"
+        "alb.ingress.kubernetes.io/scheme"          = "internet-facing"
+        "alb.ingress.kubernetes.io/ssl-redirect"    = "443"
+        "alb.ingress.kubernetes.io/certificate-arn" = aws_acm_certificate.n8n.arn
+        "alb.ingress.kubernetes.io/target-type"     = "ip"
+        "external-dns.alpha.kubernetes.io/hostname" = local.dns_name
+      }
+      hosts = [
+        {
+          host = local.dns_name
+          paths = [
+            {
+              path     = "/"
+              pathType = "Prefix"
+            }
+          ]
+        }
+      ]
     }
     resources = {
       requests = {

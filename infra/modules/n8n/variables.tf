@@ -13,3 +13,11 @@ variable "storage_size" {
   type    = string
   default = "10Gi"
 }
+
+variable "zone_id" {
+  type = string
+}
+
+variable "zone_name" {
+  type = string
+}

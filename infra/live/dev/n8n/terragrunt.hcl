@@ -8,18 +8,11 @@ terraform {
 
 dependency "eks" {
   config_path = "../eks"
-  
-  mock_outputs = {
-    region                             = "eu-west-1"
-    cluster_name                       = "backstage-dev-eks"
-    cluster_endpoint                   = "https://example.com"
-    cluster_certificate_authority_data = "YmFzZTY0"
-    cluster_auth_token                 = "token"
-  }
-  mock_outputs_merge_with_state = true
 }
 
-
+dependency "dns" {
+  config_path = "../../base/dns"
+}
 
 inputs = {
   region                             = dependency.eks.outputs.region
@@ -30,5 +23,7 @@ inputs = {
 
   namespace    = "n8n"
   storage_size = "10Gi"
+  zone_id      = dependency.dns.outputs.zone_id
+  zone_name    = dependency.dns.outputs.zone_name
 }
 
