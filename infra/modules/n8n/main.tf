@@ -63,8 +63,8 @@ resource "kubernetes_persistent_volume_claim_v1" "n8n" {
 # Helm Release for n8n
 resource "helm_release" "n8n" {
   name       = "n8n"
-  repository = "https://8gears.github.io/n8n-helm-chart"
-  chart      = "n8n"
+#  repository = ""
+  chart      = "oci://8gears.container-registry.com/library/n8n"
   namespace  = kubernetes_namespace_v1.n8n.metadata[0].name
 
   create_namespace = false

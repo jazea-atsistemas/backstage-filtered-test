@@ -6,6 +6,14 @@ resource "helm_release" "otel_collector" {
 
   values = [yamlencode({
     mode = "deployment"
+    image = {
+      repository = "otel/opentelemetry-collector"
+      tag        = "0.144.0"
+    }
+
+    command = {
+      name = "otelcol"
+    }
 
     config = {
       receivers = {
@@ -32,9 +40,6 @@ resource "helm_release" "otel_collector" {
             insecure = true
           }
         }
-        logging = {
-          loglevel = "info"
-        }
       }
       
       service = {
@@ -42,7 +47,7 @@ resource "helm_release" "otel_collector" {
           traces = {
             receivers = ["otlp"]
             processors = ["batch"]
-            exporters  = ["otlp", "logging"]
+            exporters  = ["otlp", "debug"]
           }
         }
       }
