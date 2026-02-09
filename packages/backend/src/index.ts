@@ -127,4 +127,7 @@ backend.add(import('@backstage/plugin-kubernetes-backend'));
 
 backend.add(authModuleGoogleProvider);
 
+// ArgoCD plugin
+backend.add(import('@roadiehq/backstage-plugin-argo-cd-backend'));
+
 backend.start();
