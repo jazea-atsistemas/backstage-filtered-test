@@ -1,0 +1,112 @@
+app:
+  title: ${title}
+  baseUrl: ${backstage_url}
+
+backend:
+  logLevel: debug
+  baseUrl: ${backstage_url}
+  listen:
+    port: 7007
+  csp:
+    connect-src: ["'self'", 'http:', 'https:']
+  cors:
+    origin: http://localhost:3000
+    methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+    credentials: true
+  database:
+    client: pg
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+
+integrations:
+  github:
+    - host: github.com
+      apps:
+        - appId: ${gh_app_appId}
+          clientId: ${gh_app_clientId}
+          clientSecret: ${gh_app_clientSecret}
+          privateKey: ${gh_app_privateKey}
+
+proxy:
+techdocs:
+  builder: 'local'
+  generator:
+    runIn: 'local'
+  publisher:
+    type: 'local'
+
+auth:
+  providers:
+    github:
+      development:
+        clientId: ${gh_oauth_clientId}
+        clientSecret: ${gh_oauth_clientSecret}
+        signIn:
+          resolvers:
+            - resolver: usernameMatchingUserEntityName
+
+scaffolder:
+
+catalog:
+  import:
+    entityFilename: catalog-info.yaml
+    pullRequestBranchName: backstage-integration
+  rules:
+    - allow: [Component, System, API, Resource, Location, Template]
+  locations:
+    - type: file
+      target: /app/catalog/org.yaml
+      rules: 
+        - allow: [User, Group]
+
+  useUrlReadersSearch: true
+  providers:
+    github:
+      my-org:
+        organization: ${gh_orgName}
+        catalogPath: /catalog-info.yaml
+        filters:
+          visibility: 
+            - private
+        schedule:
+          frequency: { minutes: 30 }
+          timeout: { minutes: 3 }
+    githubOrg:
+      id: github
+      githubUrl: https://github.com
+      orgs: [ ${gh_orgName} ]
+      schedule:
+        initialDelay: { seconds: 30 }
+        frequency: { hours: 1 }
+        timeout: { minutes: 50 }
+
+kubernetes:
+  frontend:
+    podDelete:
+      enabled: true
+  serviceLocatorMethod:
+    type: 'multiTenant'
+  clusterLocatorMethods:
+    - type: 'config'
+      clusters:
+        - url: https://kubernetes.default.svc
+          name: eks-internal
+          authProvider: 'serviceAccount'
+          skipTLSVerify: false
+          skipMetricsLookup: true
+
+permission:
+  enabled: true
+
+argocd:
+  username: admin
+  password: ${argocd_password}
+  appLocatorMethods:
+    - type: 'config'
+      instances:
+        - name: localArgoCD
+          url: http://argocd-server.argocd.svc.cluster.local
+
