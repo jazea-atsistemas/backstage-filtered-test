@@ -43,6 +43,8 @@ import {
   githubAuthApiRef
 } from '@backstage/core-plugin-api';
 
+import { RagModal } from '@roadiehq/rag-ai';
+
 const app = createApp({
   apis,
   bindRoutes({ bind }) {
@@ -130,6 +132,7 @@ export default app.createRoot(
     <AlertDisplay />
     <OAuthRequestDialog />
     <AppRouter>
+      <RagModal />
       <Root>{routes}</Root>
     </AppRouter>
   </>,

@@ -130,4 +130,7 @@ backend.add(authModuleGoogleProvider);
 // ArgoCD plugin
 backend.add(import('@roadiehq/backstage-plugin-argo-cd-backend'));
 
+// RAG plugin
+backend.add(import('@roadiehq/rag-ai-backend'));
+
 backend.start();
