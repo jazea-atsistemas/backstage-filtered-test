@@ -130,4 +130,8 @@ backend.add(authModuleGoogleProvider);
 // ArgoCD plugin
 backend.add(import('@roadiehq/backstage-plugin-argo-cd-backend'));
 
+// AWS GenAI
+backend.add(import('@aws/genai-plugin-for-backstage-backend'));
+backend.add(import('@aws/genai-plugin-langgraph-agent-for-backstage'));
+
 backend.start();

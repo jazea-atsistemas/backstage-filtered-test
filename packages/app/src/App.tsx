@@ -43,6 +43,9 @@ import {
   githubAuthApiRef
 } from '@backstage/core-plugin-api';
 
+import { AgentChatPage } from '@aws/genai-plugin-for-backstage';
+
+
 const app = createApp({
   apis,
   bindRoutes({ bind }) {
@@ -122,6 +125,7 @@ const routes = (
     </Route>
     <Route path="/settings" element={<UserSettingsPage />} />
     <Route path="/catalog-graph" element={<CatalogGraphPage />} />
+    <Route path="/assistant/:agentName" element={<AgentChatPage />} />
   </FlatRoutes>
 );
 
