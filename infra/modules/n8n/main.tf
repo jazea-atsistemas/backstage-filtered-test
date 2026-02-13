@@ -70,9 +70,15 @@ resource "helm_release" "n8n" {
   create_namespace = false
 
   values = [yamlencode({
-    persistence = {
-      enabled       = true
-      existingClaim = kubernetes_persistent_volume_claim_v1.n8n.metadata[0].name
+    image = {
+      tag = "2.8.2"
+    }
+    main = {
+      persistence = {
+        enabled       = true
+        type	    = "existing"
+        existingClaim = kubernetes_persistent_volume_claim_v1.n8n.metadata[0].name
+      }
     }
     ingress = {
       enabled = true
