@@ -75,6 +75,7 @@ export const authModuleGoogleProvider = createBackendModule({
 
 import { createBackend } from '@backstage/backend-defaults';
 
+
 const backend = createBackend();
 
 backend.add(import('@backstage/plugin-app-backend'));
@@ -129,5 +130,8 @@ backend.add(authModuleGoogleProvider);
 
 // ArgoCD plugin
 backend.add(import('@roadiehq/backstage-plugin-argo-cd-backend'));
+
+// RAG AI plugin
+backend.add(import('@internal/plugin-rag-ai-backend'));
 
 backend.start();
