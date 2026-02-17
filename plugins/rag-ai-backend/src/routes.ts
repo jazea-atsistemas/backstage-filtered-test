@@ -1,7 +1,8 @@
 // plugins/rag-ai/src/routes.ts
 import { Router } from 'express';
 import { CatalogClient } from '@backstage/catalog-client';
-import type { PluginEndpointDiscovery } from '@backstage/backend-common'; // or coreServices
+import { SystemMessage, HumanMessage } from '@langchain/core/messages';
+// import type { PluginEndpointDiscovery } from '@backstage/backend-common'; // or coreServices
 
 // ... imports from previous block ...
 
@@ -9,7 +10,7 @@ export function createRouter({ vectorStore, llm, config }: any): Router {
   const router = Router();
 
   // Endpoint to index the catalog (Trigger this manually or via a schedule)
-  router.post('/index', async (req, res) => {
+  router.post('/index', async (_req: any, res) => {
     const catalogUrl = config.getString('backend.baseUrl'); 
     const catalogClient = new CatalogClient({ discoveryApi: { getBaseUrl: () => Promise.resolve(catalogUrl) }});
     
@@ -40,7 +41,7 @@ export function createRouter({ vectorStore, llm, config }: any): Router {
     const results = await vectorStore.similaritySearch(question, 5);
     
     // 2. Context Building
-    const contextText = results.map(r => r.pageContent).join('\n\n');
+    const contextText = results.map((r: { pageContent: string }) => r.pageContent).join('\n\n');
 
     // 3. Generation Step
     const prompt = `You are a Backstage assistant. Answer the question based on the context below.
@@ -54,7 +55,7 @@ export function createRouter({ vectorStore, llm, config }: any): Router {
 
     res.json({ 
       answer: response.content,
-      sources: results.map(r => r.metadata) 
+      sources: results.map((r: { metadata: any }) => r.metadata)
     });
   });
 
