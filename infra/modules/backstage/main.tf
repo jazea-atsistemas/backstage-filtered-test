@@ -170,6 +170,12 @@ resource "helm_release" "backstage" {
       }
       postgresql = {
         enabled = true
+        image = {
+          registry = "ghcr.io"
+          repository = "knowmad-mood/backstage/pgsql-vector"
+          tag = "latest"
+          pullSecrets = ["imagepullsecret"]
+        }
         auth = {
           secretKeys = {
             adminPasswordKey = SECRET-WAS-HERE

@@ -35,7 +35,7 @@ export const ragAiPlugin = createBackendPlugin({
               port: pgConfig.getOptionalNumber('port') || 5432,
               user: pgConfig.getString('user'),
               password: pgConfig.getString('password'),
-              database: "plugin-rag-ai-backend",
+              database: "backstage_plugin_rag-ai",
             },
             tableName: 'backstage_vectors',
             columns: {
