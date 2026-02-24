@@ -53,6 +53,14 @@
   "packageManager": "yarn@4.4.1",
   "dependencies": {
     "@backstage/plugin-catalog-backend-module-github": "^0.12.0",
-    "@langchain/core": "^1.1.24"
+    "@ibm-cloud/watsonx-ai": "^0.1.0",
+    "@langchain/core": "^1.1.24",
+    "@testing-library/react": "^16.0.0",
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    "openai": "^4.0.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.0.0"
   }
 }

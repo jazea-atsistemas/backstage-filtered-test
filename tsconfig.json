@@ -12,6 +12,10 @@
   "compilerOptions": {
     "outDir": "dist-types",
     "rootDir": ".",
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "@internal/plugin-rag-ai-frontend": ["plugins/rag-ai-frontend/src"]
+    }
   }
 }
