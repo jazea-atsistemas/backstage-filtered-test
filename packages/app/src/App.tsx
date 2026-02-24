@@ -25,7 +25,7 @@ import { UserSettingsPage } from '@backstage/plugin-user-settings';
 import { apis } from './apis';
 import { entityPage } from './components/catalog/EntityPage';
 import { searchPage } from './components/search/SearchPage';
-import { RagAiFrontendPage } from '@internal/plugin-rag-ai-frontend';
+import { RagAiFrontendPage } from 'rag-ai-frontend';
 import { Root } from './components/Root';
 
 import {

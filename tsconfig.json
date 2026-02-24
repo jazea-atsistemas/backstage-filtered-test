@@ -14,8 +14,6 @@
     "rootDir": ".",
     "jsx": "react-jsx",
     "baseUrl": ".",
-    "paths": {
-      "@internal/plugin-rag-ai-frontend": ["plugins/rag-ai-frontend/src"]
-    }
+    // paths removed, no longer needed for rag-ai-frontend
   }
 }

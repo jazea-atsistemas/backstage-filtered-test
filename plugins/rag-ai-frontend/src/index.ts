@@ -1,1 +1,1 @@
-export { ragAiFrontendPlugin, RagAiFrontendPage } from './plugin';
+export { RagAiFrontendPage } from './plugin';
