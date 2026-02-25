@@ -3,9 +3,8 @@ import {
   coreServices,
   createBackendPlugin,
 } from '@backstage/backend-plugin-api';
-import { ChatOpenAI } from '@langchain/openai';
 import { PGVectorStore } from '@langchain/community/vectorstores/pgvector';
-import { OpenAIEmbeddings } from '@langchain/openai';
+import { ChatBedrockConverse, BedrockEmbeddings } from '@langchain/aws';
 import { createRouter } from './routes';
 
 export const ragAiPlugin = createBackendPlugin({
@@ -19,23 +18,42 @@ export const ragAiPlugin = createBackendPlugin({
         // You might need the database service dependency if using Backstage's DB
       },
       async init({ config, logger, httpRouter }) {
-        
-        // 1. Configure LLM and Vector Store
-        const llm = new ChatOpenAI({
-          configuration: { baseURL: config.getString('backend.baseUrl') }, // Optional if using local
+        // 1. Configure LLM and Vector Store using Amazon Bedrock
+        const bedrockRegion =
+          config.getOptionalString('ragAi.bedrock.region') ??
+          config.getOptionalString('genai.bedrock.region');
+        const bedrockModelId =
+          config.getOptionalString('ragAi.bedrock.modelId') ??
+          config.getOptionalString('genai.bedrock.modelId');
+        const bedrockEmbeddingModelId =
+          config.getOptionalString('ragAi.bedrock.embeddingModelId') ??
+          config.getOptionalString('genai.bedrock.embeddingModelId');
+
+        if (!bedrockRegion || !bedrockModelId || !bedrockEmbeddingModelId) {
+          throw new Error(
+            'Missing Bedrock configuration. Please set ragAi.bedrock.region, ragAi.bedrock.modelId and ragAi.bedrock.embeddingModelId (or corresponding genai.* keys).',
+          );
+        }
+
+        const llm = new ChatBedrockConverse({
+          region: bedrockRegion,
+          model: bedrockModelId,
         });
 
         // Assuming you use the standard Backstage Postgres DB
         const pgConfig = config.getConfig('backend.database.connection');
         const pgVectorStore = await PGVectorStore.initialize(
-          new OpenAIEmbeddings(),
+          new BedrockEmbeddings({
+            region: bedrockRegion,
+            model: bedrockEmbeddingModelId,
+          }),
           {
             postgresConnectionOptions: {
               host: pgConfig.getString('host'),
               port: pgConfig.getOptionalNumber('port') || 5432,
               user: pgConfig.getString('user'),
               password: pgConfig.getString('password'),
-              database: "backstage_plugin_rag-ai",
+              database: 'backstage_plugin_rag-ai',
             },
             tableName: 'backstage_vectors',
             columns: {

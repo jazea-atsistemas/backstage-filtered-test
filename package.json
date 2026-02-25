@@ -54,6 +54,7 @@
   "dependencies": {
     "@backstage/plugin-catalog-backend-module-github": "^0.12.0",
     "@ibm-cloud/watsonx-ai": "^0.1.0",
+    "@langchain/aws": "^1.2.5",
     "@langchain/core": "^1.1.24",
     "@testing-library/react": "^16.0.0",
     "@types/react": "^18.0.0",
