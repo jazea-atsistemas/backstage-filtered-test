@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useApi, identityApiRef } from '@backstage/core-plugin-api';
 import { Button, TextField, Typography, Box, Paper, Tabs, Tab, CircularProgress } from '@mui/material';
 
 export const RagAiFrontendPage = () => {
@@ -8,6 +9,7 @@ export const RagAiFrontendPage = () => {
   const [loading, setLoading] = useState(false);
   const [indexing, setIndexing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const identityApi = useApi(identityApiRef);
 
   const handleTabChange = (_: any, newValue: number) => setTab(newValue);
 
@@ -15,7 +17,13 @@ export const RagAiFrontendPage = () => {
     setIndexing(true);
     setError(null);
     try {
-      const res = await fetch('/api/rag-ai/index', { method: 'POST' });
+      const { token } = await identityApi.getCredentials();
+      const res = await fetch('/api/rag-ai/index', {
+        method: 'POST',
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
       const data = await res.json();
       setResult(data);
     } catch (e: any) {
@@ -29,9 +37,13 @@ export const RagAiFrontendPage = () => {
     setLoading(true);
     setError(null);
     try {
+      const { token } = await identityApi.getCredentials();
       const res = await fetch('/api/rag-ai/query', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ question: query }),
       });
       const data = await res.json();

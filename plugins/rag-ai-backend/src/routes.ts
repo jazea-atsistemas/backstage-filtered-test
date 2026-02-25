@@ -12,11 +12,15 @@ export function createRouter({ vectorStore, llm, config }: any): Router {
   // Endpoint to index the catalog (Trigger this manually or via a schedule)
   router.post('/index', async (_req: any, res) => {
     const catalogUrl = config.getString('backend.baseUrl'); 
-    const catalogClient = new CatalogClient({ discoveryApi: { getBaseUrl: () => Promise.resolve(catalogUrl) }});
+    const catalogClient = new CatalogClient({ discoveryApi: { getBaseUrl: () => Promise.resolve(`${catalogUrl}/api/catalog`) }});
     
     // Fetch all entities
-    const entities = await catalogClient.getEntities({});
-    
+    const authHeader = _req.headers.authorization || '';
+    if (!authHeader) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+    const entities = await catalogClient.getEntities({}, { token: authHeader?.replace(/^Bearer /, '') });    
+
     // Prepare documents for LangChain
     const docs = entities.items.map(entity => ({
       pageContent: `${entity.metadata.name} ${entity.metadata.description} ${JSON.stringify(entity.spec)}`,
@@ -30,7 +34,7 @@ export function createRouter({ vectorStore, llm, config }: any): Router {
     // Add to vector store
     await vectorStore.addDocuments(docs);
     
-    res.json({ status: 'indexed', count: docs.length });
+    return res.json({ status: 'indexed', count: docs.length });
   });
 
   // Endpoint to Chat/RAG
